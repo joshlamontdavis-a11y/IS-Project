@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFL Snake Game</title>
+    <style>
+        /* CSS Variables to handle dynamic team colors */
+        :root {
+            --primary: #FB4F14; /* Defaults to Broncos Orange */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f1115; /* Dark stadium background */
+            color: #ffffff;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        p {
+            margin: 0 0 20px 0;
+            font-size: 1rem;
+            color: #d0dbe5;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #1a1d24; 
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+            border: 3px solid var(--primary);
+            transition: border-color 0.3s;
+        }
+
+        .score-board {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        #score {
+            color: var(--primary);
+            transition: color 0.3s;
+        }
+
+        /* Wrapper for Canvas and Overlay */
+        .canvas-wrapper {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            border: 6px solid var(--primary); 
+            border-radius: 8px;
+            box-shadow: 0 0 20px var(--primary);
+            overflow: hidden; 
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        canvas {
+            background-color: #2e7d32; /* Turf Green */
+            display: block;
+        }
+
+        /* Overlay Menu Styling */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7); /* Dark transparent background */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .menu-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #222630;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.8);
+        }
+
+        .menu-screen h2 {
+            margin: 0 0 15px 0;
+            font-size: 1.8rem;
+        }
+
+        select {
+            padding: 10px;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--primary);
+            background-color: #fff;
+            color: #333;
+            cursor: pointer;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            margin: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: var(--primary);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            width: 100%;
+            transition: filter 0.2s;
+        }
+
+        .action-btn:hover {
+            filter: brightness(1.2);
+        }
+
+        .secondary-btn {
+            background-color: #4a5568;
+            font-size: 1rem;
+        }
+
+        .controls-hint {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #8da3b8;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="gameTitle">Denver Broncos Snake</h1>
+    <p>Drive down the field and score touchdowns!</p>
+
+    <div class="game-container">
+        <div class="score-board">Score: <span id="score">0</span></div>
+        
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            
+            <!-- Dynamic Menu Overlay -->
+            <div id="gameOverlay" class="overlay">
+                
+                <!-- Screen 1: Choose Team -->
+                <div id="startScreen" class="menu-screen">
+                    <h2>Choose Your Team</h2>
+                    <select id="teamSelect"></select>
+                    <button id="playBtn" class="action-btn">Play Game</button>
+                </div>
+
+                <!-- Screen 2: Game Over -->
+                <div id="gameOverScreen" class="menu-screen" style="display: none;">
+                    <h2>Fumble!</h2>
+                    <p style="font-size: 1.2rem; margin-bottom: 20px;">Final Score: <span id="finalScore" style="font-weight: bold; color: var(--primary);">0</span></p>
+                    <button id="restartBtn" class="action-btn">Play Again</button>
+                    <button id="changeTeamBtn" class="action-btn secondary-btn">Change Team</button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="controls-hint">Tip: Don't step out of bounds or turn the ball over!</div>
+    </div>
+
+    <script>
+        // --- NFL TEAM DATABASE ---
+        const teams = {
+            "ARI": { name: "Arizona Cardinals", p: "#97233F", s: "#000000" },
+            "ATL": { name: "Atlanta Falcons", p: "#A71930", s: "#000000" },
+            "BAL": { name: "Baltimore Ravens", p: "#241773", s: "#9E7C0C" },
+            "BUF": { name: "Buffalo Bills", p: "#00338D", s: "#C60C30" },
+            "CAR": { name: "Carolina Panthers", p: "#0085CA", s: "#101820" },
+            "CHI": { name: "Chicago Bears", p: "#C83803", s: "#0B162A" },
+            "CIN": { name: "Cincinnati Bengals", p: "#FB4F14", s: "#000000" },
+            "CLE": { name: "Cleveland Browns", p: "#FF3C00", s: "#311D00" },
+            "DAL": { name: "Dallas Cowboys", p: "#003594", s: "#869397" },
+            "DEN": { name: "Denver Broncos", p: "#FB4F14", s: "#002244" },
+            "DET": { name: "Detroit Lions", p: "#0076B6", s: "#B0B7BC" },
+            "GB": { name: "Green Bay Packers", p: "#FFB612", s: "#203731" },
+            "HOU": { name: "Houston Texans", p: "#A71930", s: "#03202F" },
+            "IND": { name: "Indianapolis Colts", p: "#002C5F", s: "#FFFFFF" },
+            "JAX": { name: "Jacksonville Jaguars", p: "#006778", s: "#D7A22A" },
+            "KC": { name: "Kansas City Chiefs", p: "#E31837", s: "#FFB81C" },
+            "LV": {  name: "Las Vegas Raiders", p: "#A5ACAF", s: "#000000" },
+            "LAC": { name: "Los Angeles Chargers", p: "#FFC20E", s: "#0080C6" },
+            "LAR": { name: "Los Angeles Rams", p: "#FFA300", s: "#003594" },
+            "MIA": { name: "Miami Dolphins", p: "#008E97", s: "#FC4C02" },
+            "MIN": { name: "Minnesota Vikings", p: "#FFC62F", s: "#4F2683" },
+            "NE": {  name: "New England Patriots", p: "#C60C30", s: "#002244" },
+            "NO": {  name: "New Orleans Saints", p: "#D3BC8D", s: "#101820" },
+            "NYG": { name: "New York Giants", p: "#0B2265", s: "#A71930" },
+            "NYJ": { name: "New York Jets", p: "#125740", s: "#FFFFFF" },
+            "PHI": { name: "Philadelphia Eagles", p: "#004C54", s: "#A5ACAF" },
+            "PIT": { name: "Pittsburgh Steelers", p: "#FFB612", s: "#101820" },
+            "SF": {  name: "San Francisco 49ers", p: "#AA0000", s: "#B3995D" },
+            "SEA": { name: "Seattle Seahawks", p: "#69BE28", s: "#002244" },
+            "TB": {  name: "Tampa Bay Buccaneers", p: "#D50A0A", s: "#34302B" },
+            "TEN": { name: "Tennessee Titans", p: "#4B92DB", s: "#0C2340" },
+            "WAS": { name: "Washington Commanders", p: "#FFB612", s: "#5A1414" }
+        };
+
+        // --- SETUP & VARIABLES ---
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreElement = document.getElementById("score");
+        
+        // UI Elements
+        const overlay = document.getElementById("gameOverlay");
+        const startScreen = document.getElementById("startScreen");
+        const gameOverScreen = document.getElementById("gameOverScreen");
+        const teamSelect = document.getElementById("teamSelect");
+        const gameTitle = document.getElementById("gameTitle");
+
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+
+        let currentTeam = teams["DEN"];
+        let snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+        let food = { x: 5, y: 5 };
+        let dx = 1; 
+        let dy = 0; 
+        let score = 0;
+        let gameInterval;
+
+        // --- MENU LOGIC ---
+        // Populate the dropdown list
+        for (const [key, team] of Object.entries(teams)) {
+            const opt = document.createElement("option");
+            opt.value = key;
+            opt.innerText = team.name;
+            if (key === "DEN") opt.selected = true;
+            teamSelect.appendChild(opt);
+        }
+
+        // When a team is selected, update colors and title instantly
+        teamSelect.addEventListener("change", () => {
+            currentTeam = teams[teamSelect.value];
+            document.documentElement.style.setProperty('--primary', currentTeam.p);
+            gameTitle.innerText = currentTeam.name + " Snake";
+            drawEverything(); // Update the canvas behind the menu
+        });
+
+        // Start button click
+        document.getElementById("playBtn").addEventListener("click", () => {
+            overlay.style.display = "none";
+            resetGame();
+        });
+
+        // Restart button click
+        document.getElementById("restartBtn").addEventListener("click", () => {
+            overlay.style.display = "none";
+            resetGame();
+        });
+
+        // Change Team button click (goes back to main menu)
+        document.getElementById("changeTeamBtn").addEventListener("click", () => {
+            gameOverScreen.style.display = "none";
+            startScreen.style.display = "flex";
+            snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+            dx = 1; dy = 0;
+            drawEverything();
+        });
+
+
+        // --- GAME LOOP ---
+        function startGame() {
+            gameInterval = setInterval(updateGame, 110); 
+        }
+
+        function updateGame() {
+            moveSnake();
+
+            if (checkGameOver()) {
+                clearInterval(gameInterval);
+                document.getElementById("finalScore").innerText = score;
+                startScreen.style.display = "none";
+                gameOverScreen.style.display = "flex";
+                overlay.style.display = "flex";
+                return; 
+            }
+
+            checkFoodCollision();
+            drawEverything();
+        }
+
+        function drawEverything() {
+            // 1. Turf Green Field
+            ctx.fillStyle = "#2e7d32";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Football Yard Lines
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+            ctx.lineWidth = 2;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+            ctx.font = "bold 14px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            
+            for (let i = 1; i < 10; i++) {
+                let y = i * (canvas.height / 10);
+                
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+                
+                let yard = i <= 5 ? i * 10 : (10 - i) * 10;
+                ctx.fillText(yard, 20, y);
+                ctx.fillText(yard, canvas.width - 20, y);
+            }
+
+            // 3. The Football (Food)
+            const foodX = food.x * gridSize + gridSize / 2;
+            const foodY = food.y * gridSize + gridSize / 2;
+            
+            ctx.beginPath();
+            ctx.ellipse(foodX, foodY, gridSize/2 - 1, gridSize/2 - 4, Math.PI / 4, 0, 2 * Math.PI);
+            ctx.fillStyle = "#6d4c41"; 
+            ctx.fill();
+            ctx.closePath();
+            
+            ctx.beginPath();
+            ctx.moveTo(foodX - 4, foodY - 4);
+            ctx.lineTo(foodX + 4, foodY + 4);
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.closePath();
+
+            // 4. The Snake (Uses selected team colors)
+            snake.forEach((part, index) => {
+                const isHead = index === 0;
+                ctx.beginPath();
+                
+                if (isHead) {
+                    ctx.fillStyle = currentTeam.s; // Secondary color for head
+                    ctx.arc(part.x * gridSize + gridSize/2, part.y * gridSize + gridSize/2, gridSize/2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = currentTeam.p; // Primary color for body
+                    ctx.arc(part.x * gridSize + gridSize/2, part.y * gridSize + gridSize/2, gridSize/2 - 1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.closePath();
+            });
+        }
+
+        function moveSnake() {
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+            snake.unshift(head); 
+            snake.pop(); 
+        }
+
+        function checkFoodCollision() {
+            if (snake[0].x === food.x && snake[0].y === food.y) {
+                score += 7; 
+                scoreElement.innerText = score;
+                snake.push({ ...snake[snake.length - 1] }); 
+                generateNewFoodPosition();
+            }
+        }
+
+        function generateNewFoodPosition() {
+            food.x = Math.floor(Math.random() * tileCount);
+            food.y = Math.floor(Math.random() * tileCount);
+            
+            snake.forEach(part => {
+                if (part.x === food.x && part.y === food.y) {
+                    generateNewFoodPosition();
+                }
+            });
+        }
+
+        function checkGameOver() {
+            const head = snake[0];
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) { return true; }
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) { return true; }
+            }
+            return false;
+        }
+
+        function resetGame() {
+            snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+            dx = 1;
+            dy = 0;
+            score = 0;
+            scoreElement.innerText = score;
+            generateNewFoodPosition();
+            startGame();
+        }
+
+        window.addEventListener("keydown", e => {
+            if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+                e.preventDefault(); 
+            }
+            switch (e.key) {
+                case "ArrowUp": if (dy !== 1) { dx = 0; dy = -1; } break;
+                case "ArrowDown": if (dy !== -1) { dx = 0; dy = 1; } break;
+                case "ArrowLeft": if (dx !== 1) { dx = -1; dy = 0; } break;
+                case "ArrowRight": if (dx !== -1) { dx = 1; dy = 0; } break;
+            }
+        }, false);
+
+        // --- ON PAGE LOAD ---
+        generateNewFoodPosition();
+        drawEverything(); // Draw the board once behind the menu
+    </script>
+</body>
+</html>

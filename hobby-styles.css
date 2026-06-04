@@ -1,0 +1,87 @@
+/* 1. Body Styling: Custom background color and font family */
+body {
+    background-color: #e0f7fa; /* Light water-blue background */
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* 2. Typography: Custom font colors */
+h1 {
+    color: #01579b;
+    font-size: 2.5rem;
+}
+
+h2, h3 {
+    color: #0277bd;
+}
+
+p, li {
+    color: #333333;
+    line-height: 1.8;
+}
+
+/* 3. Styling Div 1: The Navigation Bar */
+.nav-bar {
+    background-color: #0288d1;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.nav-bar a {
+    color: #ffffff; /* Font color */
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.nav-bar a:hover {
+    text-decoration: underline;
+}
+
+/* 4. Styling Div 2: The Hero Section */
+.hero-section {
+    text-align: center;
+    padding: 50px 20px;
+    background-color: #b3e5fc;
+    border-bottom: 4px solid #0288d1;
+}
+
+/* 5. Styling Div 3: The Content Block */
+.content-block {
+    max-width: 800px;
+    margin: 40px auto;
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.hobby-image {
+    width: 60%;
+    height: auto;
+    border-radius: 6px;
+    display: block;
+    margin: 20px auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* 6. Styling Div 4: The Media Container */
+.media-container {
+    max-width: 800px;
+    margin: 40px auto 80px auto;
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.video-wrapper iframe {
+    max-width: 100%;
+}
+
+
+
+

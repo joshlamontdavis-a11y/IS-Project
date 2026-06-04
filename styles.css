@@ -1,0 +1,133 @@
+/* General Reset and Typography */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f4f7f6;
+}
+
+/* Layout Containers */
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #fff;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+/* Header Styling */
+header {
+    background-color: #2c3e50;
+    color: #fff;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+
+header h2 {
+    font-size: 1.2rem;
+    font-weight: 300;
+    color: #bdc3c7;
+    margin-bottom: 15px;
+}
+
+header p {
+    font-size: 1rem;
+}
+
+header a {
+    color: #ecf0f1;
+    text-decoration: none;
+    margin: 0 5px;
+}
+
+header a:hover {
+    text-decoration: underline;
+}
+
+/* Section Styling */
+.resume-section {
+    margin: 30px 0;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eaeaea;
+}
+
+.resume-section:last-child {
+    border-bottom: none;
+}
+
+.resume-section h3 {
+    font-size: 1.4rem;
+    color: #2980b9;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Individual Items */
+.resume-item {
+    margin-bottom: 20px;
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+}
+
+.item-header h4 {
+    font-size: 1.1rem;
+    color: #2c3e50;
+}
+
+.date {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    font-style: italic;
+}
+
+.resume-item p {
+    margin-bottom: 10px;
+}
+
+.resume-item ul {
+    margin-left: 20px;
+}
+
+.resume-item li {
+    margin-bottom: 5px;
+}
+
+/* Skills List */
+.skills-list {
+    list-style-type: none;
+}
+
+.skills-list li {
+    background: #ecf0f1;
+    margin-bottom: 8px;
+    padding: 10px 15px;
+    border-radius: 4px;
+    border-left: 4px solid #2980b9;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.8rem;
+    color: #7f8c8d;
+    background-color: #f4f7f6;
+}
